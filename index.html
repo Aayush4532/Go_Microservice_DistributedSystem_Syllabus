@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Distributed Systems & Go – Study Tracker</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont;
+            background: #0d1117;
+            color: #c9d1d9;
+        }
+
+        h1 {
+            text-align: center;
+            margin: 20px 0 10px;
+            font-size: 26px;
+        }
+
+        .progress-container {
+            width: 90%;
+            margin: 0 auto 20px;
+            background: #161b22;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 14px;
+            background: #2ea043;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 14px;
+            color: #8b949e;
+        }
+
+        .section {
+            width: 90%;
+            margin: 0 auto 25px;
+            background: #161b22;
+            border-radius: 12px;
+            padding: 15px 20px;
+        }
+
+        .section h2 {
+            margin: 0 0 12px;
+            font-size: 18px;
+            color: #58a6ff;
+        }
+
+        .topic {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #21262d;
+        }
+
+        .topic:last-child {
+            border-bottom: none;
+        }
+
+        .topic a {
+            color: #c9d1d9;
+            text-decoration: none;
+        }
+
+        .topic a:hover {
+            color: #58a6ff;
+            text-decoration: underline;
+        }
+
+        input[type="checkbox"] {
+            transform: scale(1.2);
+            cursor: pointer;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #6e7681;
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Go · Microservices · Distributed Systems </h1>
+
+    <div class="progress-container">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+    <div class="progress-text" id="progressText">0% completed</div>
+
+    <div id="content"></div>
+
+    <footer>
+        Progress is saved automatically in your browser (localStorage)
+    </footer>
+
+    <script>
+        const sections = {
+            "Go Core & Runtime": [
+                "Goroutines",
+                "Channels",
+                "Select statement",
+                "sync.Mutex & RWMutex",
+                "sync.WaitGroup",
+                "sync.Once",
+                "Atomic operations",
+                "Go scheduler",
+                "Go memory model",
+                "Escape analysis",
+                "Garbage collection",
+                "Race conditions"
+            ],
+            "Concurrency Patterns": [
+                "Worker pools",
+                "Fan-in Fan-out",
+                "Pipelines",
+                "Backpressure",
+                "Bounded queues",
+                "Rate limited workers",
+                "Goroutine lifecycle management"
+            ],
+            "In-Memory & State": [
+                "In-memory state management",
+                "Thread-safe data structures",
+                "Caching strategies",
+                "TTL expiration",
+                "LRU cache",
+                "Session management",
+                "Idempotency"
+            ],
+            "Networking & APIs": [
+                "HTTP internals",
+                "TCP vs UDP",
+                "HTTP/1 vs HTTP/2 vs HTTP/3",
+                "WebSockets",
+                "Streaming responses",
+                "TLS and HTTPS",
+                "REST API design",
+                "API versioning",
+                "gRPC",
+                "Protobuf"
+            ],
+            "Distributed Systems": [
+                "CAP theorem",
+                "Consistency models",
+                "Leader election",
+                "Heartbeats",
+                "Failure detection",
+                "Replication",
+                "Sharding and partitioning",
+                "Distributed locks",
+                "Clock synchronization",
+                "Consensus Raft",
+                "Consensus Paxos"
+            ],
+            "Messaging & Events": [
+                "Message queues",
+                "Pub Sub systems",
+                "Event driven architecture",
+                "Kafka",
+                "RabbitMQ",
+                "NATS",
+                "Message ordering",
+                "At least once delivery",
+                "Exactly once delivery",
+                "Dead letter queues"
+            ],
+            "Resilience & Reliability": [
+                "Rate limiting algorithms",
+                "Token bucket",
+                "Leaky bucket",
+                "Circuit breaker",
+                "Retries",
+                "Exponential backoff",
+                "Timeouts",
+                "Bulkheads",
+                "Graceful shutdown"
+            ],
+            "Observability": [
+                "Structured logging",
+                "Metrics",
+                "Tracing",
+                "OpenTelemetry",
+                "Prometheus",
+                "Grafana",
+                "Distributed tracing",
+                "Log aggregation"
+            ],
+            "Deployment & Infra": [
+                "Linux basics",
+                "Process management",
+                "Docker",
+                "Containers",
+                "Kubernetes basics",
+                "Service discovery",
+                "Load balancers",
+                "Reverse proxies"
+            ],
+            "Architecture & Scaling": [
+                "Monolith vs Microservices",
+                "Clean architecture",
+                "Hexagonal architecture",
+                "Event sourcing",
+                "CQRS",
+                "Saga pattern",
+                "Horizontal scaling",
+                "Vertical scaling",
+                "Stateless services",
+                "Auto scaling"
+            ]
+        };
+
+        const content = document.getElementById("content");
+
+        function loadProgress() {
+            let total = 0;
+            let done = 0;
+
+            content.innerHTML = "";
+
+            for (const [section, topics] of Object.entries(sections)) {
+                const div = document.createElement("div");
+                div.className = "section";
+                div.innerHTML = `<h2>${section}</h2>`;
+
+                topics.forEach(topic => {
+                    total++;
+                    const key = "done_" + topic;
+                    const checked = localStorage.getItem(key) === "true";
+                    if (checked) done++;
+
+                    const row = document.createElement("div");
+                    row.className = "topic";
+                    row.innerHTML = `
+                <a href="https://docs.google.com/document/d/1h9meleTPNGYceOsiC37DGmohDNKI27Nuy7rRHi5rHls/edit?usp=sharing")}" target="_blank">
+                    ${topic}
+                </a>
+                <input type="checkbox" ${checked ? "checked" : ""} />
+            `;
+
+                    row.querySelector("input").addEventListener("change", e => {
+                        localStorage.setItem(key, e.target.checked);
+                        loadProgress();
+                    });
+
+                    div.appendChild(row);
+                });
+
+                content.appendChild(div);
+            }
+
+            const percent = Math.round((done / total) * 100);
+            document.getElementById("progressBar").style.width = percent + "%";
+            document.getElementById("progressText").innerText = `${percent}% completed (${done}/${total})`;
+        }
+
+        loadProgress();
+    </script>
+
+</body>
+
+</html>
